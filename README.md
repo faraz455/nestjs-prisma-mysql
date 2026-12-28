@@ -43,6 +43,7 @@ Feel free to clone this repository and use it as a starting point for your NestJ
     - [Basic Environment](#basic-environment)
     - [Tenant Configuration](#tenant-configuration)
 - [Running the App](#running-the-app)
+- [Troubleshooting](#troubleshooting)
 
 ### Prisma ORM
 
@@ -305,6 +306,23 @@ $ yarn start:dev
 # production mode
 $ yarn start:prod
 ```
+
+## Troubleshooting
+
+### Cannot connect to MySQL
+
+- **Cause:** The database container is not running. Or the values do not match the database. These are `DATABASE_URL` in `.env` and `DB_HOST_MAIN`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` in `env.conf`.
+- **Fix:** Start the container with `docker-compose up -d` (see [Rapid Deployment](#rapid-deployment)). Then check that the values match your database. `.env` serves the Prisma CLI. `env.conf` serves the running server.
+
+### Prisma client not generated
+
+- **Cause:** The client was not generated after install or after a schema change.
+- **Fix:** Run `yarn prisma generate`. If tables are missing, also run `yarn prisma migrate deploy`. See [Prisma Integration](./docs/prisma/PRISMA_INTEGRATION.md).
+
+### Missing environment variable or tenant configuration
+
+- **Cause:** `.env` lacks a variable such as `JWT_SECRET` or `AUTH_COOKIE_SECRET`. Or `env.conf` is absent. Or no section in `env.conf` matches the request host, for example `[localhost:3000]`. An unknown host returns `404 Tenant not found`.
+- **Fix:** Copy the variables from [Basic Environment](#basic-environment). Copy the section format from [Tenant Configuration](#tenant-configuration). Make the section header equal the host and port used in requests.
 
 ## Contributing
 
