@@ -308,7 +308,7 @@ $ yarn start:prod
 
 ## Contributing
 
-Refer to [contribution guidlines](./docs/guidelines/CONTRIBUTING.md) and [coding convntions](./docs/guidelines/CODING_CONVENTIONS.md) and [code of conduct](./CODE_OF_CONDUCT.md).
+Refer to [contribution guidelines](./docs/guidelines/CONTRIBUTING.md) and [coding conventions](./docs/guidelines/CODING_CONVENTIONS.md) and [code of conduct](./CODE_OF_CONDUCT.md).
 
 ## Stay in Touch
 
