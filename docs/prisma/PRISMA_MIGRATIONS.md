@@ -2,6 +2,16 @@
 
 Prisma migration tools are used to manage the database for this repository. This requires prisma to maintain a record of past migrations, which must be in sync with the database.
 
+### CLI configuration
+
+Since Prisma 7 the CLI reads `prisma.config.ts` in the repository root. It sets the schema folder (`prisma/schema`), the migrations folder, and the database URL from `DATABASE_URL` in `.env`. Migration commands behave as before. To check that the schema matches the migrations, run:
+
+```bash
+$ yarn prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema
+```
+
+This command needs a shadow database. It reports no changes when the schema and the migrations are in sync. Upgrading Prisma does not need a new migration.
+
 ### Baselining your database
 
 The following command is used to baseline a database.

@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
-import { User } from '@prisma/client';
+import { User } from '../generated/prisma/client';
 import { ConfigService } from '@nestjs/config';
 
 import { Request } from 'express';
@@ -28,8 +28,8 @@ export class AuthService {
   ) {}
 
   async validateUser(req: Request) {
-    let username: string = req.body.username;
-    let pass: string = req.body.password;
+    const username: string = req.body.username;
+    const pass: string = req.body.password;
 
     if (!username || !pass) {
       throw new BadRequestException('Login request malformed');
@@ -80,7 +80,7 @@ export class AuthService {
       where: { userId },
     });
 
-    let permissions: ResoucePermissionType = {};
+    const permissions: ResoucePermissionType = {};
 
     user.userRoles.map((roles) => {
       roles.role.resourcePermissions.map((resource) => {
@@ -121,7 +121,7 @@ export class AuthService {
       where: { userId: user.userId },
     });
 
-    let roles: string[] = userRoles.map((role) => role.role.roleName);
+    const roles: string[] = userRoles.map((role) => role.role.roleName);
 
     const profile = new Profile(
       user.userId,
