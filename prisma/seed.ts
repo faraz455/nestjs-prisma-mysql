@@ -1,8 +1,12 @@
+import 'dotenv/config';
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient } from '@prisma/client';
 import { seedBaseData } from './seeding-helpers/base.seed';
 
 async function main() {
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({
+    adapter: new PrismaMariaDb(process.env.DATABASE_URL),
+  });
   await seedBaseData(prisma);
   await prisma.$disconnect();
 }

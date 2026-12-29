@@ -1,3 +1,4 @@
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { PrismaClient } from '@prisma/client';
 
 export type PrismaServiceOptions = {
@@ -14,11 +15,7 @@ export class PrismaService extends PrismaClient {
           level: 'query',
         },
       ],
-      datasources: {
-        db: {
-          url: options.url,
-        },
-      },
+      adapter: new PrismaMariaDb(options.url),
     });
   }
 

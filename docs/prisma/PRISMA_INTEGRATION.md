@@ -13,9 +13,26 @@ Prisma is a next-generation object-relational mapper (ORM) designed specifically
 This project utilizes yarn to manage dependencies. Running `yarn install` will automatically install both Prisma and its client library as defined in the package.json file. However, if you prefer manual installation, you can use the following commands:
 
 ```bash
-$ yarn add prisma@latest
-$ yarn add @prisma/client@latest
+$ yarn add --exact prisma@<version> @prisma/client@<version> @prisma/adapter-mariadb@<version>
 ```
+
+Keep these three packages on the same exact version.
+
+### Prisma configuration
+
+Prisma 7 no longer reads the database URL from `schema.prisma`. The CLI reads it from `prisma.config.ts`, which uses `DATABASE_URL` from `.env`. The same file points the CLI to the `prisma/schema` folder and the `prisma/migrations` folder.
+
+At run time, every `PrismaClient` uses the MariaDB driver adapter (`@prisma/adapter-mariadb`), which also works with MySQL. `PrismaService` builds the adapter from the tenant URL. Set the pool size with the `connectionLimit` URL parameter. The old `connection_limit` parameter is not read.
+
+### Testing
+
+`src/articles/articles.service.spec.ts` runs against a real MySQL database. Apply the migrations to an empty database, then run:
+
+```bash
+$ TEST_DATABASE_URL=mysql://<user>:<password>@<host:port>/<db-name> yarn test
+```
+
+The specs delete all rows in `Article`. Never use a database that holds data you need. Without `TEST_DATABASE_URL`, the specs are skipped.
 
 To apply all the current migrations located in the prisma/migrations folder to your MySQL database.
 

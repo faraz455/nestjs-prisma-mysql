@@ -1,6 +1,6 @@
 # Engineering philosophy
 
-This repository is a production-shaped NestJS API: Prisma 5.18, MySQL, one process, many tenants. Articles is the reference feature. Auth is JWT in a signed cookie, with roles and resource permissions. The job of every agent is to extend that system without inventing a second one.
+This repository is a production-shaped NestJS API: Prisma 7.10, MySQL, one process, many tenants. Articles is the reference feature. Auth is JWT in a signed cookie, with roles and resource permissions. The job of every agent is to extend that system without inventing a second one.
 
 ## The request path
 
