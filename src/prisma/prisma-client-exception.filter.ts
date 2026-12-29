@@ -55,18 +55,17 @@ export class PrismaClientExceptionFilter extends BaseExceptionFilter {
 
     switch (exception.code) {
       case 'P2000':
-        colName = exception.meta.column_name as string;
+        colName = this.getMetaColumn(exception, 'column_name');
         message = `update: ${colName} is too long!`;
         break;
 
       case 'P2002':
-        const col = exception.meta.target as string;
-        colName = col.split('_')[1];
+        colName = this.getUniqueColumn(exception);
         message = `${colName} is already used`;
         break;
 
       case 'P2003':
-        colName = exception.meta.field_name as string;
+        colName = this.getForeignKeyField(exception);
         message = `${colName} cannot be changed!`;
         break;
 
@@ -75,7 +74,7 @@ export class PrismaClientExceptionFilter extends BaseExceptionFilter {
         break;
 
       case 'P2022':
-        colName = exception.meta.column as string;
+        colName = this.getMetaColumn(exception, 'column');
         message = `Column '${colName}' does not exist in database`;
         break;
 
@@ -98,6 +97,48 @@ export class PrismaClientExceptionFilter extends BaseExceptionFilter {
     }
 
     return { statusCode, message };
+  }
+
+  /**
+   * With driver adapters the error details sit in `meta.driverAdapterError.cause`
+   * instead of the flat `meta` keys used by the Rust engine.
+   */
+  private getCause(
+    exception: Prisma.PrismaClientKnownRequestError,
+  ): Record<string, any> {
+    const meta = (exception.meta ?? {}) as Record<string, any>;
+    return meta.driverAdapterError?.cause ?? {};
+  }
+
+  private getMetaColumn(
+    exception: Prisma.PrismaClientKnownRequestError,
+    legacyKey: string,
+  ): string {
+    const meta = (exception.meta ?? {}) as Record<string, any>;
+    return (meta[legacyKey] ?? this.getCause(exception).column) as string;
+  }
+
+  /// Unique indexes are named `<Model>_<column>_key`, so the column is the middle part.
+  private getUniqueColumn(
+    exception: Prisma.PrismaClientKnownRequestError,
+  ): string {
+    const meta = (exception.meta ?? {}) as Record<string, any>;
+    const constraint = this.getCause(exception).constraint ?? {};
+    const target: string | string[] | undefined =
+      meta.target ?? constraint.fields ?? constraint.index;
+    if (Array.isArray(target)) {
+      return target.join(', ');
+    }
+    return typeof target === 'string' ? target.split('_')[1] ?? target : '';
+  }
+
+  private getForeignKeyField(
+    exception: Prisma.PrismaClientKnownRequestError,
+  ): string {
+    const meta = (exception.meta ?? {}) as Record<string, any>;
+    const constraint = this.getCause(exception).constraint ?? {};
+    const field = meta.field_name ?? constraint.index ?? constraint.fields;
+    return Array.isArray(field) ? field.join(', ') : (field as string);
   }
 
   catchValidationError(

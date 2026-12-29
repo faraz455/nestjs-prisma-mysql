@@ -1,11 +1,11 @@
 ---
 name: prisma-change
-description: Changes the Prisma 5.18 MySQL schema, writes a reviewed migration, and updates seeds. Use when editing prisma/schema, prisma/migrations, or prisma/seeding-helpers.
+description: Changes the Prisma 7.10 MySQL schema, writes a reviewed migration, and updates seeds. Use when editing prisma/schema, prisma/migrations, or prisma/seeding-helpers.
 ---
 
 # Prisma change
 
-Installed Prisma is 5.18.0. Schema files are a folder. Preview features in use are `relationJoins` and `prismaSchemaFolder`. Stay on this version.
+Installed Prisma is 7.10.1. Schema files are a folder, configured in `prisma.config.ts`. No preview features are used.
 
 ## Where models go
 
